@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Artigos Submetidos{% endblock %}
+
+{% block content %}
+<h1>Lista de Artigos</h1>
+<a href="{% url 'artigos:submeter' %}" class="btn btn-success mb-3">Submeter Novo Artigo</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>Data de Envio</th>
+            <th>Ver</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for artigo in artigos %}
+        <tr>
+            <td>{{ artigo.titulo }}</td>
+            <td>{{ artigo.autor.nome }}</td>
+            <td>{{ artigo.data_envio|date:"d/m/Y H:i" }}</td>
+            <td><a href="{% url 'artigos:detalhe' artigo.id %}" class="btn btn-info btn-sm">Detalhes</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Nenhum artigo encontrado.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

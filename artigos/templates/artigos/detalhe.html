@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalhes do Artigo{% endblock %}
+
+{% block content %}
+<h2>{{ artigo.titulo }}</h2>
+<p><strong>Autor:</strong> {{ artigo.autor.nome }}</p>
+<p><strong>Resumo:</strong> {{ artigo.resumo }}</p>
+<p><strong>Palavras-chave:</strong> {{ artigo.palavras_chave }}</p>
+<p><strong>Método:</strong> {{ artigo.metodo }}</p>
+<p><strong>Resultados:</strong> {{ artigo.resultados }}</p>
+<p><strong>Conclusão:</strong> {{ artigo.conclusao }}</p>
+<p><strong>Referências:</strong> {{ artigo.referencias }}</p>
+<p><strong>Arquivo:</strong> <a href="{{ artigo.arquivo.url }}">Download</a></p>
+<a href="{% url 'dashboard' %}" class="btn btn-secondary mt-3">Voltar</a>
+{% endblock %}

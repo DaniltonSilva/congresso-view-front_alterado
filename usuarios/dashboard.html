@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+
+{% block title %}Painel do Usuário{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Bem-vindo(a), {{ user.first_name|default:user.username }}!</h2>
+    <p>Aqui está o seu painel de controle no sistema do congresso.</p>
+
+    <div class="list-group mt-4">
+        <a href="{% url 'artigos:submeter' %}" class="list-group-item list-group-item-action">📄 Submeter novo artigo</a>
+        <a href="{% url 'avaliacao:lista' %}" class="list-group-item list-group-item-action">📝 Avaliar artigos</a>
+        {% if user.is_staff %}
+        <a href="/admin/" class="list-group-item list-group-item-action text-danger">⚙️ Painel Administrativo</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

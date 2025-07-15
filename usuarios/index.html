@@ -1,0 +1,15 @@
+
+{% extends "base.html" %}
+
+{% block title %}Início{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h1>Bem-vindo ao Sistema do Congresso</h1>
+    {% if user.is_authenticated %}
+        <p>Olá, {{ user.first_name|default:user.username }}! Acesse seu <a href="{% url 'dashboard' %}">Painel</a>.</p>
+    {% else %}
+        <p>Por favor, <a href="{% url 'login' %}">faça login</a> ou registre-se para continuar.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Painel de Avaliação</h2>
+
+    <h4 class="mt-4">Artigos pendentes de avaliação</h4>
+    {% if artigos_para_avaliar %}
+        <ul class="list-group mb-4">
+            {% for artigo in artigos_para_avaliar %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ artigo.titulo }}
+                <a href="{% url 'avaliar_artigo' artigo.id %}" class="btn btn-sm btn-outline-primary">Avaliar</a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">Nenhum artigo pendente para você avaliar.</p>
+    {% endif %}
+
+    <h4 class="mt-4">Avaliações realizadas</h4>
+    {% if avaliacoes_feitas %}
+        <ul class="list-group">
+            {% for avaliacao in avaliacoes_feitas %}
+            <li class="list-group-item">
+                <strong>{{ avaliacao.artigo.titulo }}</strong><br>
+                Nota: {{ avaliacao.nota }}<br>
+                Comentário: {{ avaliacao.comentario|linebreaks }}
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">Você ainda não avaliou nenhum artigo.</p>
+    {% endif %}
+</div>
+{% endblock %}

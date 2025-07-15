@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard | ViewCongresso{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        .dashboard-wrapper {
+            display: flex;
+            flex: 1;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: white;
+            min-height: 100vh;
+        }
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barra superior -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">ViewCongresso</span>
+        <a href="{% url 'logout' %}" class="btn btn-outline-light">Sair</a>
+    </div>
+</nav>
+
+<div class="dashboard-wrapper">
+    <!-- Menu lateral -->
+    <div class="sidebar">
+        <h5 class="text-center py-3">Menu</h5>
+        {% if user.tipo_usuario == 'avaliador' %}
+            <a href="{% url 'painel_avaliacao' %}">Painel de Avaliador</a>
+        {% elif user.tipo_usuario == 'autor' %}
+            <a href="{% url 'submeter_artigo' %}">Submeter Artigo</a>
+            <a href="{% url 'meus_artigos' %}">Meus Artigos</a>
+        {% elif user.tipo_usuario == 'organizador' %}
+            <a href="{% url 'painel_organizacao' %}">Painel do Organizador</a>
+            <a href="{% url 'core:escolher_plano' %}">Planos e Assinaturas</a>
+        {% endif %}
+
+        {% if user.is_superuser or user.tipo_usuario == 'admin' %}
+            <a href="/admin/">Administração Django</a>
+        {% endif %}
+    </div>
+
+    <!-- Conteúdo principal -->
+    <div class="content">
+        {% block content %}
+        {% endblock %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Painel de Avaliação{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Artigos para Avaliação</h2>
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Data de Envio</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for artigo in artigos %}
+            <tr>
+                <td>{{ artigo.titulo }}</td>
+                <td>{{ artigo.autor }}</td>
+                <td>{{ artigo.data_envio|date:"d/m/Y H:i" }}</td>
+                <td>{{ artigo.get_status_display }}</td>
+                <td>
+                    <a href="{% url 'avaliar_artigo' artigo.id %}" class="btn btn-sm btn-outline-primary">Avaliar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">Nenhum artigo aguardando avaliação.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

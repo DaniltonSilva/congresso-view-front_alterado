@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Artigos Pendentes{% endblock %}
+{% block content %}
+<h2>Artigos para Avaliar</h2>
+<ul class="list-group">
+  {% for artigo in artigos %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      {{ artigo.titulo }}
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'avaliacao:avaliar' artigo.id %}">Avaliar</a>
+    </li>
+  {% empty %}
+    <li class="list-group-item">Nenhum artigo pendente.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

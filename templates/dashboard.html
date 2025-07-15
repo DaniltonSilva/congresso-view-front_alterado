@@ -1,0 +1,22 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Dashboard | ViewCongresso{% endblock %}
+
+{% block content %}
+    <h2 class="mb-4">Bem-vindo(a), {{ user.get_full_name|default:user.username }}!</h2>
+
+    {% if artigos %}
+        <h4>Seus Artigos Submetidos</h4>
+        <ul class="list-group">
+            {% for artigo in artigos %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ artigo.titulo }}
+                    <span class="badge bg-info text-dark">{{ artigo.status|capfirst }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Você ainda não submeteu nenhum artigo.</p>
+        <a href="{% url 'submeter_artigo' %}" class="btn btn-primary mt-3">Submeter novo artigo</a>
+    {% endif %}
+{% endblock %}

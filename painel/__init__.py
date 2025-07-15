@@ -1,0 +1,1 @@
+# painel/__init__.py

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Cadastro Geral — ViewCongresso{% endblock %}
+{% block content %}
+  <h2>Cadastro Geral</h2>
+  <form class="vc-form" method="post">
+    {% csrf_token %}
+    <div class="vc-field">
+      <label>Nome completo</label>
+      <input type="text" name="nome" required>
+    </div>
+    <div class="vc-field">
+      <label>E-mail</label>
+      <input type="email" name="email" required>
+    </div>
+    <div class="vc-field">
+      <label>Perfil</label>
+      <select name="perfil" required>
+        <option value="">Selecione</option>
+        <option value="aluno">Aluno</option>
+        <option value="avaliador">Avaliador</option>
+        <option value="organizador">Organizador</option>
+      </select>
+    </div>
+    <button class="vc-btn" type="submit">Salvar</button>
+  </form>
+{% endblock %}

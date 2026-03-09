@@ -1,40 +1,92 @@
+# usuarios/forms.py
+from __future__ import annotations
+
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
-from usuarios.models import Usuario
-from core.models import PessoaFisica, PessoaJuridica
+from django.core.exceptions import ValidationError
 
-class CadastroGeralForm(UserCreationForm):
-    TIPO_CHOICES = [
-        ('pf', 'Pessoa Física (Aluno, Avaliador, Autor)'),
-        ('pj', 'Pessoa Jurídica (Organizador)'),
-    ]
+# Importe os modelos necessários
+from .models import Perfil, Formacao
 
-    tipo = forms.ChoiceField(choices=TIPO_CHOICES, label="Tipo de Cadastro")
-    nome = forms.CharField(max_length=255, label="Nome Completo")
-    email = forms.EmailField()
+User = get_user_model()
 
-    # Pessoa Física
-    cpf = forms.CharField(required=False)
-    telefone = forms.CharField(required=False)
-    endereco = forms.CharField(widget=forms.Textarea, required=False)
+def only_digits(value: str | None) -> str:
+    """Extrai apenas dígitos de uma string."""
+    import re
+    return re.sub(r"\D", "", value or "")
 
-    # Pessoa Jurídica
-    nome_fantasia = forms.CharField(required=False)
-    razao_social = forms.CharField(required=False)
-    cnpj = forms.CharField(required=False)
-    telefone_pj = forms.CharField(required=False)
-    email_pj = forms.EmailField(required=False)
-    endereco_pj = forms.CharField(widget=forms.Textarea, required=False)
+class RegistroForm(UserCreationForm):
+    first_name = forms.CharField(label="Nome", max_length=150)
+    last_name = forms.CharField(label="Sobrenome", max_length=150, required=False)
 
-    class Meta:
-        model = Usuario
-        fields = ("username", "email", "nome", "tipo", "password1", "password2")
+    documento = forms.CharField(label="CPF/CNPJ", max_length=18)
+    data_nascimento = forms.DateField(
+        label="Data de nascimento",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    formacao = forms.ChoiceField(
+        label="Formação", 
+        choices=[("", "Selecione")] + list(Formacao.choices), 
+        required=False
+    )
 
-    def clean(self):
-        cleaned_data = super().clean()
-        tipo = cleaned_data.get("tipo")
-        if tipo == 'pf' and not cleaned_data.get("cpf"):
-            self.add_error("cpf", "Campo obrigatório para Pessoa Física.")
-        if tipo == 'pj' and not cleaned_data.get("cnpj"):
-            self.add_error("cnpj", "Campo obrigatório para Pessoa Jurídica.")
-        return cleaned_data
+    cep = forms.CharField(label="CEP", max_length=9, required=False)
+    logradouro = forms.CharField(label="Logradouro", max_length=120, required=False)
+    numero = forms.CharField(label="Número", max_length=20, required=False)
+    complemento = forms.CharField(label="Complemento", max_length=60, required=False)
+    bairro = forms.CharField(label="Bairro", max_length=80, required=False)
+    cidade = forms.CharField(label="Cidade", max_length=80, required=False)
+    estado = forms.CharField(label="UF", max_length=2, required=False)
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        # Certifique-se de que 'username' ou 'email' existam no seu modelo de User
+        fields = ("email", "first_name", "last_name")
+
+    def clean_documento(self):
+        doc = self.cleaned_data.get("documento")
+        digits = only_digits(doc)
+        if not digits:
+            raise ValidationError("Documento inválido.")
+        return digits
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        
+        # Ajuste de campos básicos do User
+        user.email = self.cleaned_data.get("email", "").strip().lower()
+        user.first_name = self.cleaned_data.get("first_name", "").strip()
+        user.last_name = self.cleaned_data.get("last_name", "").strip()
+        
+        # Se o seu sistema usa email como username:
+        if not user.username:
+            user.username = user.email
+
+        if commit:
+            user.save()
+            # Garante a existência do perfil (OneToOneField)
+            perfil, created = Perfil.objects.get_or_create(user=user)
+
+            # Atualiza os dados do perfil com os campos do formulário
+            perfil.documento = self.cleaned_data.get("documento")
+            perfil.data_nascimento = self.cleaned_data.get("data_nascimento")
+            perfil.formacao = self.cleaned_data.get("formacao", "")
+            perfil.cep = self.cleaned_data.get("cep", "")
+            perfil.logradouro = self.cleaned_data.get("logradouro", "")
+            perfil.numero = self.cleaned_data.get("numero", "")
+            perfil.complemento = self.cleaned_data.get("complemento", "")
+            perfil.bairro = self.cleaned_data.get("bairro", "")
+            perfil.cidade = self.cleaned_data.get("cidade", "")
+            perfil.estado = (self.cleaned_data.get("estado", "") or "").upper()
+            
+            perfil.save()
+
+        return user
+
+# =============================================================================
+# CORREÇÃO DO IMPORT ERROR:
+# Define CadastroGeralForm como um apelido para RegistroForm
+# =============================================================================
+CadastroGeralForm = RegistroForm

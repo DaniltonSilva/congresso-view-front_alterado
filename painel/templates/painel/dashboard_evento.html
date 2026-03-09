@@ -1,0 +1,17 @@
+<!-- templates/painel/dashboard_evento.html -->
+<h1>{{ congresso.nome }}</h1>
+
+<div class="grid">
+  <div class="card">Áreas: {{ metrics.areas }}</div>
+  <div class="card">Palestrantes: {{ metrics.palestrantes }}</div>
+  <div class="card">Atividades: {{ metrics.atividades }}</div>
+
+  <div class="card">Artigos total: {{ metrics.artigos_total }}</div>
+  <div class="card">Submetidos hoje: {{ metrics.artigos_submetidos_hoje }}</div>
+  <div class="card">Em avaliação: {{ metrics.artigos_em_avaliacao }}</div>
+  <div class="card">Aprovados: {{ metrics.artigos_aprovados }}</div>
+  <div class="card">Reprovados: {{ metrics.artigos_reprovados }}</div>
+
+  <div class="card">Avaliadores: {{ metrics.avaliadores }}</div>
+  <div class="card">Avaliadores ativos: {{ metrics.avaliadores_ativos }}</div>
+</div>

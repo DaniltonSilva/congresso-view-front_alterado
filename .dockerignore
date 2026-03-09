@@ -1,0 +1,53 @@
+# Arquivos do Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.python-version
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+ENV/
+
+# Arquivos de IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Configurações locais
+.env
+.env.local
+.env.*
+local_settings.py
+
+# Banco de dados
+*.sqlite3
+*.db
+db.sqlite3
+
+# Arquivos estáticos/mídia
+staticfiles/
+media/
+
+# Logs e cache
+*.log
+logs/
+npm-debug.log*
+
+# Build e distribuição
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Docker específico
+docker-compose.override.yml
+docker-compose.prod.yml

@@ -1,239 +1,268 @@
+from __future__ import annotations
+
 import os
 from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
-from django.contrib.messages import constants as messages
 
-# Carregar variáveis de ambiente
-load_dotenv()
-
-# Diretório base
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Segurança
-SECRET_KEY = os.getenv('SECRET_KEY', 'chave-insegura')
-DEBUG = os.getenv('DEBUG', '1') == '1'
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+TRUE_VALUES = {"1", "true", "yes", "y", "on"}
 
-# Aplicações instaladas
+
+def env_str(key: str, default: str = "") -> str:
+    return (os.getenv(key, default) or "").strip()
+
+
+def env_bool(key: str, default: bool = False) -> bool:
+    raw = os.getenv(key)
+    return str(raw).strip().lower() in TRUE_VALUES if raw is not None else default
+
+
+def env_int(key: str, default: int) -> int:
+    raw = os.getenv(key)
+    try:
+        return int(raw) if raw else default
+    except ValueError:
+        return default
+
+
+def env_list(key: str, default: str = "") -> list[str]:
+    raw = os.getenv(key, default) or ""
+    return [x.strip() for x in raw.split(",") if x.strip()]
+
+
+def is_ipv4(host: str) -> bool:
+    parts = host.split(".")
+    try:
+        return len(parts) == 4 and all(0 <= int(p) <= 255 for p in parts)
+    except ValueError:
+        return False
+
+
+def _load_env_file(path: Path) -> None:
+    if path.exists() and path.is_file():
+        load_dotenv(path, override=False)
+
+
+ENV_FILE = env_str("ENV_FILE")
+if ENV_FILE:
+    _load_env_file(BASE_DIR / ENV_FILE)
+else:
+    _load_env_file(BASE_DIR / ".env.prod")
+    _load_env_file(BASE_DIR / ".env.local")
+    _load_env_file(BASE_DIR / ".env")
+
+ENVIRONMENT = env_str("ENVIRONMENT", "development").lower()
+DEBUG = env_bool("DEBUG", False)
+
+SECRET_KEY = env_str("SECRET_KEY", "dev-insecure-change-me" if DEBUG else "")
+if not DEBUG and not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY ausente em produção (DEBUG=False).")
+
+DEFAULT_HOSTS = "localhost,127.0.0.1,0.0.0.0,168.231.95.147,viewcongresso.com.br,www.viewcongresso.com.br"
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", env_str("ALLOWED_HOSTS", DEFAULT_HOSTS))
+
+DATABASE_URL = env_str("DATABASE_URL")
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env_str("POSTGRES_DB", "viewcongresso"),
+            "USER": env_str("POSTGRES_USER", "postgres"),
+            "PASSWORD": env_str("POSTGRES_PASSWORD", ""),
+            "HOST": env_str("POSTGRES_HOST", "db"),
+            "PORT": env_str("POSTGRES_PORT", "5432"),
+            "ATOMIC_REQUESTS": True,
+        }
+    }
+
 INSTALLED_APPS = [
-    # Django
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
 
-    # Terceiros
-    'corsheaders',
-    'social_django',
-    'rest_framework',
-    'rest_framework.authtoken',
+    "corsheaders",
+    "social_django",
 
-    # Aplicações do projeto
-    'eventos',
-    'usuarios',
-    'artigos',
-    'avaliacao',
-    'certificados',
-    'pagamentos',
-    'painel',
-    'core',
+    "rest_framework",
+    "rest_framework.authtoken",
+
+    "eventos",
+    "usuarios.apps.UsuariosConfig",
+    "artigos",
+    "avaliacao",
+    "certificados",
+    "pagamentos",
+    "painel",
+    "core",
+    "portal",
 ]
 
-# Middleware
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',  # deve vir primeiro
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'social_django.middleware.SocialAuthExceptionMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "social_django.middleware.SocialAuthExceptionMiddleware",
+    "core.middleware.verificar_plano.VerificarPlanoMiddleware",
 ]
 
-# URLs e WSGI
-ROOT_URLCONF = 'viewcongresso.urls'
-WSGI_APPLICATION = 'viewcongresso.wsgi.application'
+ROOT_URLCONF = "viewcongresso.urls"
+WSGI_APPLICATION = "viewcongresso.wsgi.application"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Templates
+LANGUAGE_CODE = env_str("LANGUAGE_CODE", "pt-br")
+TIME_ZONE = env_str("TIME_ZONE", "America/Sao_Paulo")
+USE_I18N = True
+USE_TZ = True
+
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'social_django.context_processors.backends',
-                'social_django.context_processors.login_redirect',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
+            BASE_DIR / "templates",
+            BASE_DIR / "portal" / "templates",
+        ],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "social_django.context_processors.backends",
+                "social_django.context_processors.login_redirect",
             ],
         },
     },
 ]
 
-# Banco de dados
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('POSTGRES_DB', 'viewcongresso'),
-        'USER': os.getenv('POSTGRES_USER', 'danilton'),
-        'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'senha-insegura'),
-        'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
-        'PORT': os.getenv('POSTGRES_PORT', '5432'),
-    }
-}
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
 
-# Validação de senhas
-AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
-]
+STATIC_ROOT = Path(env_str("STATIC_ROOT", str(BASE_DIR / "staticfiles")))
+MEDIA_ROOT = Path(env_str("MEDIA_ROOT", str(BASE_DIR / "media")))
 
-# Internacionalização
-LANGUAGE_CODE = 'pt-br'
-TIME_ZONE = 'America/Sao_Paulo'
-USE_I18N = True
-USE_TZ = True
+STATICFILES_DIRS: list[Path] = []
+for p in [BASE_DIR / "static", BASE_DIR / "portal" / "static"]:
+    if p.exists() and p.is_dir():
+        STATICFILES_DIRS.append(p)
 
-# Arquivos estáticos e mídia
-STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
-if not DEBUG:
-    STATIC_ROOT = BASE_DIR / 'staticfiles'
+AUTH_USER_MODEL = "usuarios.Usuario"
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
+if not CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in {"localhost"} and not is_ipv4(h)]
+    CSRF_TRUSTED_ORIGINS += ["http://localhost:8000", "http://127.0.0.1:8000", "http://168.231.95.147:8000"]
 
-# Usuário personalizado
-AUTH_USER_MODEL = 'usuarios.Usuario'
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+CORS_ALLOW_ALL_ORIGINS = env_bool("CORS_ALLOW_ALL_ORIGINS", False)
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "")
 
-# Redirecionamento padrão
-LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/dashboard/'
-LOGOUT_REDIRECT_URL = '/'
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = "Lax"
 
-# Autenticação social
-AUTHENTICATION_BACKENDS = [
-    'social_core.backends.google.GoogleOAuth2',
-    'django.contrib.auth.backends.ModelBackend',
-]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.getenv('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY')
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.getenv('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET')
-
-# E-mail
-EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
-
-# CORS - CONFIGURAÇÃO CORRIGIDA PARA PRODUÇÃO
-CORS_ALLOW_ALL_ORIGINS = os.getenv('DEBUG', '1') == '1'  # Só permite em desenvolvimento
-
-# Lista específica de origens permitidas para produção
-CORS_ALLOWED_ORIGINS = os.getenv(
-    'CORS_ALLOWED_ORIGINS', 
-    'https://viewcongresso.com.br,https://www.viewcongresso.com.br,http://localhost:3000,http://127.0.0.1:3000'
-).split(',')
-
-# Permitir cookies e credenciais CORS
-CORS_ALLOW_CREDENTIALS = True
-
-# Headers CORS permitidos
-CORS_ALLOW_HEADERS = [
-    'accept',
-    'accept-encoding',
-    'authorization',
-    'content-type',
-    'dnt',
-    'origin',
-    'user-agent',
-    'x-csrftoken',
-    'x-requested-with',
-]
-
-# Métodos HTTP permitidos
-CORS_ALLOW_METHODS = [
-    'DELETE',
-    'GET',
-    'OPTIONS',
-    'PATCH',
-    'POST',
-    'PUT',
-]
-
+# -------------------------
 # REST Framework
+# -------------------------
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
     ],
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.TokenAuthentication',
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
     ],
-    'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
     ],
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 20,
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "30/minute",
+        "user": "120/minute",
+    },
 }
 
-# Segurança adicional
-SECURE_BROWSER_XSS_FILTER = True
-SECURE_CONTENT_TYPE_NOSNIFF = True
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
-X_FRAME_OPTIONS = 'DENY'
+# -------------------------
+# Seguranca em producao
+# -------------------------
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_BROWSER_XSS_FILTER = True
+    X_FRAME_OPTIONS = "DENY"
 
-# Configurações específicas do CSRF para API
-CSRF_TRUSTED_ORIGINS = os.getenv(
-    'CSRF_TRUSTED_ORIGINS',
-    'https://viewcongresso.com.br,https://www.viewcongresso.com.br'
-).split(',')
+# -------------------------
+# Email
+# -------------------------
+EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = env_str("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = env_int("EMAIL_PORT", 587)
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+EMAIL_HOST_USER = env_str("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env_str("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = env_str("DEFAULT_FROM_EMAIL", "noreply@viewcongresso.com.br")
 
-# Configurações de sessão
-SESSION_COOKIE_SAMESITE = 'Lax'
-CSRF_COOKIE_SAMESITE = 'Lax'
+# -------------------------
+# Logging
+# -------------------------
+_LOG_DIR = BASE_DIR / "logs"
+_LOG_DIR.mkdir(exist_ok=True)
 
-# Mensagens Bootstrap
-MESSAGE_TAGS = {
-    messages.DEBUG: 'secondary',
-    messages.INFO: 'info',
-    messages.SUCCESS: 'success',
-    messages.WARNING: 'warning',
-    messages.ERROR: 'danger',
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": str(_LOG_DIR / "viewcongresso.log"),
+            "maxBytes": 10 * 1024 * 1024,
+            "backupCount": 5,
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console", "file"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "django": {"level": "WARNING"},
+        "django.security": {"level": "INFO"},
+        "viewcongresso": {"level": "DEBUG" if DEBUG else "INFO"},
+    },
 }
-
-# Logging para debug (opcional)
-if DEBUG:
-    LOGGING = {
-        'version': 1,
-        'disable_existing_loggers': False,
-        'handlers': {
-            'console': {
-                'class': 'logging.StreamHandler',
-            },
-        },
-        'root': {
-            'handlers': ['console'],
-        },
-        'loggers': {
-            'django.request': {
-                'handlers': ['console'],
-                'level': 'DEBUG',
-                'propagate': False,
-            },
-        },
-    }

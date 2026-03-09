@@ -1,0 +1,13 @@
+{
+  "name": "viewcongresso-monolito",
+  "private": true,
+  "devDependencies": {
+    "tailwindcss": "^3.4.4",
+    "postcss": "^8.4.38",
+    "autoprefixer": "^10.4.19"
+  },
+  "scripts": {
+    "build:css": "npx tailwindcss -i ./assets/css/app.css -o ./portal/static/css/app.css --minify",
+    "watch:css": "npx tailwindcss -i ./assets/css/app.css -o ./portal/static/css/app.css --watch"
+  }
+}

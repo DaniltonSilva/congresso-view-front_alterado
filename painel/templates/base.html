@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}ViewCongresso{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Se tiver CSS global, coloque aqui -->
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f7f7fb; }
+    header { background:#111827; color:#fff; padding:14px 20px; display:flex; gap:16px; align-items:center; }
+    header a { color:#fff; text-decoration:none; opacity:.9; }
+    header a:hover { opacity:1; text-decoration:underline; }
+    main { max-width:1200px; margin:24px auto; padding:0 16px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+    .card { padding:16px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header>
+    <strong>ViewCongresso</strong>
+    <nav>
+      <a href="/">Início</a> ·
+      <a href="/painel/dashboard/admin/">Dashboard</a> ·
+      <a href="/admin/">Admin</a>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

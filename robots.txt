@@ -1,14 +1,10 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# robots.txt — ViewCongresso
 User-agent: *
-Allow: /
+Disallow: /admin/
+Disallow: /api/auth/
+Disallow: /api/admin/
+# (se quiser, bloqueie toda a API)
+# Disallow: /api/
+
+Sitemap: https://viewcongresso.com.br/sitemap.xml
+Sitemap: https://www.viewcongresso.com.br/sitemap.xml

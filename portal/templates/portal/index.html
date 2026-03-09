@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Início — ViewCongresso{% endblock %}
+
+{% block content %}
+<section class="vc-hero">
+  <div class="vc-hero__content">
+    <h1 class="vc-hero__title">ViewCongresso</h1>
+    <p class="vc-hero__subtitle">
+      Plataforma para gestão de eventos acadêmicos, submissão de artigos e avaliação por pares.
+    </p>
+
+    {% if user.is_authenticated %}
+      <div class="vc-hero__alert">
+        <strong>Olá, {{ user.get_short_name|default:user.username }}!</strong>
+        Você já está autenticado.
+      </div>
+
+      <div class="vc-actions">
+        {# Ajuste o destino do painel conforme sua URL real #}
+        <a class="vc-btn vc-btn--primary" href="/painel/">
+          Ir para o painel
+        </a>
+        <a class="vc-btn vc-btn--ghost" href="{% url 'logout' %}">
+          Sair
+        </a>
+      </div>
+    {% else %}
+      <p class="vc-hero__lead">
+        Acesse sua conta para continuar ou crie um cadastro em poucos minutos.
+      </p>
+
+      <div class="vc-actions">
+        <a class="vc-btn vc-btn--primary" href="{% url 'login' %}">
+          Entrar
+        </a>
+
+        {# Se você tiver uma rota de cadastro, coloque aqui.
+           Ex.: /usuarios/registrar/ ou /portal/registro/
+           Mantive /usuarios/ como fallback pois já existe include no projeto. #}
+        <a class="vc-btn vc-btn--secondary" href="/usuarios/">
+          Criar conta
+        </a>
+      </div>
+
+      <p class="vc-hero__hint">
+        Problemas para acessar? Use “Esqueci minha senha” na página de login.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="vc-hero__cards">
+    <div class="vc-card">
+      <h2 class="vc-card__title">Para autores</h2>
+      <p class="vc-card__text">
+        Submeta seu artigo, acompanhe o status e receba devolutivas com rastreabilidade.
+      </p>
+      <a class="vc-card__link" href="/artigos/">Acessar submissões</a>
+    </div>
+
+    <div class="vc-card">
+      <h2 class="vc-card__title">Para avaliadores</h2>
+      <p class="vc-card__text">
+        Avalie artigos com confidencialidade, notas e comentários estruturados.
+      </p>
+      <a class="vc-card__link" href="/avaliacao/">Ir para avaliações</a>
+    </div>
+
+    <div class="vc-card">
+      <h2 class="vc-card__title">Para organizadores</h2>
+      <p class="vc-card__text">
+        Gerencie inscrições, pagamentos, certificados e o fluxo completo do evento.
+      </p>
+      <a class="vc-card__link" href="/eventos/">Gerenciar eventos</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

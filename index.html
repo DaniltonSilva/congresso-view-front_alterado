@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
@@ -8,23 +7,51 @@
     <meta name="description" content="Plataforma completa para gestão e desenvolvimento de artigos em eventos e congressos acadêmicos" />
     <meta name="author" content="View Congresso" />
 
+    <!-- Metadados Open Graph -->
     <meta property="og:title" content="View Congresso - Gestão de Eventos Acadêmicos" />
     <meta property="og:description" content="Plataforma completa para gestão e desenvolvimento de artigos em eventos e congressos acadêmicos" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <meta property="og:image" content="https://www.viewcongresso.com.br/static/img/viewcongresso-logo-azul.png" />
 
+    <!-- Metadados Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@view_congresso" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-    
+    <meta name="twitter:image" content="https://www.viewcongresso.com.br/static/img/viewcongresso-logo-azul.png" />
+
+    <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- Scripts e estilos da aplicação -->
     <script type="module" crossorigin src="/assets/index-BpWofhmr.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C9et7Lb6.css">
+    
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', sans-serif;
+        background-color: #f8f9fa;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+      }
+      .logo {
+        max-width: 400px;
+        width: 90%;
+        margin-bottom: 2rem;
+      }
+    </style>
   </head>
 
   <body>
+    <!-- Logo centralizada -->
+    <img class="logo" src="/static/img/viewcongresso-logo-azul.png" alt="Logo View Congresso" />
+
+    <!-- Container da aplicação Vue/React -->
     <div id="root"></div>
   </body>
 </html>

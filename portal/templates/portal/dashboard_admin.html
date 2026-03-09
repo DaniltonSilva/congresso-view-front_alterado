@@ -1,0 +1,40 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Dashboard Administrativo{% endblock %}
+{% block content %}
+<h1>Dashboard Administrativo</h1>
+
+<div class="grid">
+  <!-- Assinaturas -->
+  <div class="card kpi" style="grid-column: span 3;">
+    <div>Assinaturas (Total)</div><div class="v">{{ ass_kpis.total }}</div>
+    <div style="color:var(--muted)">Ativas: {{ ass_kpis.ativas }} · Expira 7d: {{ ass_kpis.expirando_7 }} · 30d: {{ ass_kpis.expirando_30 }}</div>
+    <div style="color:var(--muted)">Sem data fim: {{ ass_kpis.sem_data_fim }} · Gratuitas: {{ ass_kpis.gratuitas }}</div>
+  </div>
+
+  <!-- Financeiro -->
+  <div class="card kpi" style="grid-column: span 9;">
+    <div>Financeiro (confirmado)</div>
+    <div class="v">R$ {{ fin_kpis.total_confirmado|default:"0,00" }}</div>
+    <div style="color:var(--muted)">PIX: R$ {{ fin_kpis.pix|default:"0,00" }} · Crédito: R$ {{ fin_kpis.credito|default:"0,00" }} · Boleto: R$ {{ fin_kpis.boleto|default:"0,00" }} · Débito: R$ {{ fin_kpis.debito|default:"0,00" }}</div>
+  </div>
+
+  <!-- Tabela por método -->
+  <div class="card" style="grid-column: span 12;">
+    <h3 style="margin:0 0 8px">Receita por método</h3>
+    <table>
+      <thead><tr><th>Método</th><th>Quantidade</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for row in fin_kpis.por_metodo %}
+        <tr>
+          <td>{{ row.tipo_pagamento|upper }}</td>
+          <td>{{ row.qtd }}</td>
+          <td>R$ {{ row.total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">Sem dados no período.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

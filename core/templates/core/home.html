@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}ViewCongresso{% endblock %}
+
+{% block content %}
+<div class="py-3">
+
+  <!-- Hero -->
+  <div class="p-4 p-lg-5 bg-white border rounded-3 shadow-sm">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h1 class="display-6 fw-bold mb-2">ViewCongresso</h1>
+        <p class="lead text-muted mb-3">
+          {% trans "Plataforma multi-eventos para gestão de congressos, submissão de trabalhos e avaliação por pares." %}
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if user.is_authenticated %}
+            {% if user.tipo_usuario == "autor" %}
+              <a class="btn btn-dark" href="{% url 'artigos:submeter_artigo' %}">📤 {% trans "Submeter artigo" %}</a>
+              {% if request.user %}
+                {# Seus nomes variaram. Se 'artigos:meus_artigos' existir, ótimo; se não, comente este botão por enquanto. #}
+                <a class="btn btn-outline-dark" href="{% url 'artigos:meus_artigos' %}">📚 {% trans "Meus artigos" %}</a>
+              {% endif %}
+            {% elif user.tipo_usuario == "avaliador" %}
+              <a class="btn btn-dark" href="{% url 'avaliacoes-list' %}">📝 {% trans "Ir para avaliações" %}</a>
+            {% else %}
+              <a class="btn btn-dark" href="/admin/">⚙️ {% trans "Administração" %}</a>
+            {% endif %}
+          {% else %}
+            <a class="btn btn-dark" href="{% url 'login' %}">{% trans "Login" %}</a>
+            <a class="btn btn-outline-dark" href="{% url 'core:escolher_plano' %}">{% trans "Planos" %}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="bg-light border rounded-3 p-3">
+          <div class="small text-muted mb-2">{% trans "Buscar congressos" %}</div>
+          <input id="eventoSearch" type="text" class="form-control" placeholder="{% trans 'Digite nome, cidade ou ano…' %}">
+          <div class="form-text">
+            {% trans "Dica: esta busca filtra os cards abaixo." %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de congressos -->
+  <div class="mt-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <h2 class="h4 mb-0">{% trans "Congressos disponíveis" %}</h2>
+    <div class="text-muted small">
+      {% if congressos %}
+        {{ congressos|length }} {% trans "evento(s)" %}
+      {% else %}
+        {% trans "Nenhum evento publicado ainda" %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if congressos %}
+    <div id="eventosGrid" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mt-1">
+
+      {% for c in congressos %}
+        <div class="col evento-card" data-search="{{ c.nome }} {{ c.slug }} {{ c.cidade }} {{ c.estado }} {{ c.data_inicio }}">
+          <div class="card h-100 shadow-sm border-0">
+            {% if c.banner %}
+              <img src="{{ c.banner.url }}" class="card-img-top" alt="{{ c.nome }}">
+            {% else %}
+              <div class="card-img-top d-flex align-items-center justify-content-center bg-dark text-white" style="height: 160px;">
+                <div class="text-center px-3">
+                  <div class="fw-semibold">{{ c.nome }}</div>
+                  <div class="small opacity-75">{{ c.slug }}</div>
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="card-body">
+              <div class="d-flex align-items-start gap-2">
+                {% if c.logo %}
+                  <img src="{{ c.logo.url }}" alt="{{ c.nome }}" style="width:44px;height:44px;object-fit:contain" class="border rounded bg-white p-1">
+                {% endif %}
+                <div>
+                  <h3 class="h6 fw-bold mb-1">{{ c.nome }}</h3>
+                  <div class="small text-muted">
+                    {% if c.data_inicio and c.data_fim %}
+                      {{ c.data_inicio }} — {{ c.data_fim }}
+                    {% endif %}
+                    {% if c.cidade or c.estado %}
+                      • {{ c.cidade }}{% if c.estado %}-{{ c.estado }}{% endif %}
+                    {% endif %}
+                    {% if c.hibrido %}
+                      • {% trans "Híbrido" %}
+                    {% else %}
+                      • {% trans "Presencial" %}
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              {% if c.descricao %}
+                <p class="text-muted small mt-2 mb-0">
+                  {{ c.descricao|truncatechars:160 }}
+                </p>
+              {% endif %}
+            </div>
+
+            <div class="card-footer bg-white border-0 pt-0 pb-3 px-3 d-flex gap-2">
+              {# Rota do congresso (sugestão): /e/<slug>/  — você vai criar depois no app eventos #}
+              <a class="btn btn-sm btn-dark" href="/e/{{ c.slug }}/">
+                {% trans "Ver evento" %}
+              </a>
+
+              {% if c.site_externo %}
+                <a class="btn btn-sm btn-outline-secondary" href="{{ c.site_externo }}" target="_blank" rel="noopener">
+                  {% trans "Site externo" %}
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+
+    </div>
+  {% else %}
+    <div class="mt-3 p-4 bg-white border rounded-3">
+      <div class="fw-semibold mb-1">{% trans "Ainda não há congressos publicados." %}</div>
+      <div class="text-muted">
+        {% trans "Quando um organizador publicar um congresso, ele aparecerá aqui automaticamente." %}
+      </div>
+      {% if user.is_staff or user.is_superuser %}
+        <div class="mt-3">
+          <a class="btn btn-sm btn-outline-dark" href="/admin/">{% trans "Publicar congresso no Admin" %}</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const input = document.getElementById("eventoSearch");
+  const cards = document.querySelectorAll(".evento-card");
+  if (!input || !cards) return;
+
+  input.addEventListener("input", function () {
+    const q = (this.value || "").toLowerCase().trim();
+    cards.forEach(function (el) {
+      const hay = (el.getAttribute("data-search") || "").toLowerCase();
+      el.style.display = hay.includes(q) ? "" : "none";
+    });
+  });
+})();
+</script>
+{% endblock %}

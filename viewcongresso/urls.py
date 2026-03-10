@@ -76,6 +76,7 @@ urlpatterns = [
     path("avaliacao/", include(("avaliacao.urls", "avaliacao"), namespace="avaliacao")),
 
     path("", include(("core.urls", "core"), namespace="core")),
+    path("portal/", include(("core.urls", "core"), namespace="portal")),
 
     path("<slug:congresso_slug>/", include(("eventos.urls", "eventos"), namespace="eventos")),
 ]

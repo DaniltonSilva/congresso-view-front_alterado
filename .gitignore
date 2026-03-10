@@ -54,4 +54,10 @@ uploads/
 # 📁 Arquivos do sistema
 # ========================================
 .DS_Store
-Thumbs.db
+Thumbs.db# Backups
+*.bak
+docker-compose.yml.bak
+# Scripts temporarios
+update_templates.sh
+# .env.prod
+.env.prod

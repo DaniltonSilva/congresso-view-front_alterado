@@ -6,7 +6,7 @@ Django==5.2.0
 gunicorn==23.0.0
 
 # Upload de imagens (ImageField)
-Pillow==10.4.0
+Pillow==13.0.0
 
 # Postgres
 psycopg2-binary==2.9.10
